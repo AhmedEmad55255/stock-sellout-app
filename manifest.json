@@ -1,0 +1,32 @@
+{
+  "name": "Stock & Sellout - SEB C4 Obour",
+  "short_name": "Stock & Sellout",
+  "description": "نظام وتطبيق إدارة المبيعات والمخزون لفرع C4 العبور - سيب مصر",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#121114",
+  "theme_color": "#121114",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

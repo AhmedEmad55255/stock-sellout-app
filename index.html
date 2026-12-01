@@ -328,14 +328,14 @@ function safeBranch(){return String(S.set.branch||'Branch').trim().replace(/[\\/
 function setV(v){if(v!==V)pv=V;V=v;sel=null;panel=null;dlg=null;render()}
 function setupP(){const A=S.set.lang=='ar';return `<div class="card" style="margin-top:12vh"><h2>${A?'إعداد الفرع':'Branch setup'}</h2><p class="mu">${A?'اكتب اسم الفرع وارفع ملف Excel للبدء. سيتم حفظ اسم الفرع على هذا الجهاز.':'Enter your branch name and choose its Excel file. The branch name is saved on this device.'}</p><label>${A?'اسم الفرع':'Branch name'}<input id="branchName" placeholder="${A?'اكتب اسم الفرع':'Enter branch name'}" autocomplete="organization"></label><label class="btn or w" style="margin-top:12px">${A?'اختيار ملف Excel':'Choose Excel file'}<input id="firstSheet" type="file" accept=".xlsx,.xls,.csv" hidden></label><button class="btn w" style="margin-top:12px" onclick="startSetup()">${A?'بدء الاستخدام':'Start'}</button></div>`}
 function startSetup(){const n=($('#branchName')?.value||'').trim(),f=$('#firstSheet')?.files?.[0];if(!n){alert(S.set.lang=='ar'?'اكتب اسم الفرع أولاً':'Enter branch name first');return}S.set.branch=n;save();setV('sheet');if(f)imp(f)}
-function settingsP(){const A=S.set.lang=='ar';return `<div class="card"><h3>${IC(P.st)}${A?'إعدادات البيانات':'Data settings'}</h3><label>${A?'اسم الفرع الحالي':'Current branch name'}<input id="branchEdit" value="${esc(S.set.branch||'')}" maxlength="80"></label><button class="btn or w" style="margin-top:10px" onclick="updateBranch()">${A?'حفظ اسم الفرع':'Save branch name'}</button><div class="mu" style="margin-top:8px">${A?'يتم حفظ الاسم على هذا الجهاز والمتصفح فقط.':'Saved on this device and browser only.'}</div></div>`}
+function settingsP(){const A=S.set.lang=='ar',stand=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;return `<div class="card"><h3>${IC(P.st)}${A?'إعدادات البيانات':'Data settings'}</h3><label>${A?'اسم الفرع الحالي':'Current branch name'}<input id="branchEdit" value="${esc(S.set.branch||'')}" maxlength="80"></label><button class="btn or w" style="margin-top:10px" onclick="updateBranch()">${A?'حفظ اسم الفرع':'Save branch name'}</button><div class="mu" style="margin-top:8px">${A?'يتم حفظ الاسم على هذا الجهاز والمتصفح فقط.':'Saved on this device and browser only.'}</div></div><div class="card"><h3>${IC(P.dn)}${A?'تثبيت البرنامج':'Install app'}</h3><p class="mu">${stand?(A?'البرنامج مثبت بالفعل على هذا الجهاز.':'The app is already installed on this device.'):(A?'ثبّت البرنامج على الشاشة الرئيسية لفتحه كتطبيق مستقل والوصول إليه بسرعة.':'Install the app on your home screen for a standalone app experience.')}</p>${stand?'':`<button class="btn w" onclick="installApp()">${A?'تثبيت البرنامج':'Install app'}</button><div class="mu" style="margin-top:10px">${A?'لو زر التثبيت غير متاح: في iPhone افتح مشاركة Safari ثم «إضافة إلى الشاشة الرئيسية». في Chrome اضغط قائمة المتصفح ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».':'If install is unavailable: on iPhone, use Safari Share → Add to Home Screen. In Chrome, open ⋮ → Install app or Add to Home screen.'}</div>`}</div>`}
 function updateBranch(){const n=($('#branchEdit')?.value||'').trim();if(!n){alert(S.set.lang=='ar'?'اسم الفرع لا يمكن أن يكون فارغاً':'Branch name cannot be empty');return}S.set.branch=n;save();render()}
 function goBack(){if(sel){sel=null;panel=null}else{const t0=pv&&pv!==V?pv:'home';pv=V;V=t0}render()}
 function go(k){if(k=='msg')MD=lastDay();setV(k)}
 function gbar(){return`<div class="srch">${IC(P.sr)}<input id="gq" placeholder="${t('srch')}" value="${esc(GQ)}" oninput="gs(this.value)" enterkeyhint="search" autocomplete="off"></div>`}
 function gres2(){const s=key(GQ);if(!s)return'';const L=ms(),mp=shortMap(L),A=S.set.lang=='ar',r=L.filter(m=>key(m.r.join(' ')+' '+mp[m.k]).includes(s)).slice(0,8);return r.length?`<div class="card" style="padding:4px 12px;margin:6px 0;max-height:50vh;overflow:auto">${r.map(m=>`<div class="li" onclick="sel='${m.k}';GQ='';panel=null;render()"><b class="ltr">${esc(mp[m.k])}</b><span class="mu ltr">${bcs(m)||(A?'بدون باركود':'No barcode')}</span></div>`).join('')}</div>`:`<div class="mu" style="padding:6px">${A?'مفيش نتائج':'No results'}</div>`}
 function hd2(){const A=S.set.lang=='ar',onH=V=='home'&&!sel;return`<div class="hd"><div class="top"><div class="lg">SEB</div><div><h1>Stock &amp; Sellout</h1><small>${esc(S.set.branch||'')} · <span class="ltr">${pad2(mo)}/${y}</span></small></div><div class="sp"></div><span class="chip ${ok?'':'bad'}">${ok?t('saved'):t('nsaved')}</span><button class="btn sm ghost" onclick="S.set.lang=S.set.lang=='ar'?'en':'ar';save();render()">${A?'EN':'ع'}</button></div><div class="hr">${onH?'':`<button class="pl2" onclick="goBack()">${A?'رجوع':'Back'}</button><button class="pl2 hm" onclick="setV('home')">${IC(P.hm)}${A?'الرئيسية':'Home'}</button>`}${S.sheet?gbar():''}</div><div id="gr">${gres2()}</div>${ok?'':`<div class="warn red">${A?'الحفظ على الجهاز مش شغال هنا. انسخ نسخة احتياطية من داتا.':'Saving is not active here. Copy a backup from Data.'}</div>`}</div>`}
-function nav(){const A=S.set.lang=='ar',on=k=>k=='sheet'?['sheet','lib','data','rep'].includes(V):k=='stock'?['stock','recv'].includes(V):V==k,it=[['home',P.hm,A?'الرئيسية':'Home'],['today',P.rc,A?'اليوم':'Today'],['reg',P.pl,''],['stock',ic.stock,t('stock')],['msg',P.ch,A?'رسالة':'Msg'],['sheet',P.db,t('sheet')],['settings',P.st,A?'الإعدادات':'Settings']];return`<div class="nav">${it.map(x=>x[0]=='reg'?`<button class="fab" onclick="go('reg')">${IC(x[1])}</button>`:`<button class="${on(x[0])&&!sel?'on':''}" onclick="go('${x[0]}')">${IC(x[1])}${x[2]}</button>`).join('')}</div>`}
+function nav(){const A=S.set.lang=='ar',on=k=>k=='sheet'?['sheet','lib','data','rep'].includes(V):k=='stock'?['stock','recv'].includes(V):V==k,it=[['home',P.hm,A?'الرئيسية':'Home'],['today',P.rc,A?'اليوم':'Today'],['stock',ic.stock,t('stock')],['reg',P.pl,''],['msg',P.ch,A?'رسالة':'Msg'],['sheet',P.db,t('sheet')],['settings',P.st,A?'الإعدادات':'Settings']];return`<div class="nav">${it.map(x=>x[0]=='reg'?`<button class="fab" onclick="go('reg')">${IC(x[1])}</button>`:`<button class="${on(x[0])&&!sel?'on':''}" onclick="go('${x[0]}')">${IC(x[1])}${x[2]}</button>`).join('')}</div>`}
 function render(){const A=S.set.lang=='ar';document.documentElement.lang=S.set.lang;document.documentElement.dir=A?'rtl':'ltr';if(sel&&_ps!==sel){ct='ov';panel=null;window.scrollTo(0,0)}_ps=sel;
 if(!S.set.branch){$('#app').innerHTML=setupP();return}const b=sel?cardPage():V=='settings'?settingsP():V=='stock'?stk():V=='recv'?recvP():(V=='sheet'||V=='lib'||V=='data'||V=='rep')?dataP():V=='today'?todayP():V=='msg'?msg():V=='reg'?reg():home();
 $('#app').innerHTML=hd2()+b+`<div class="foot">${t('foot')}</div>`+nav()+tstH();if(V=='recv'&&!sel)setTimeout(()=>rcs(RC.q),0)}
@@ -478,6 +478,22 @@ window.triggerPwaInstall = async function() {
     if (b) b.remove();
   }
   deferredPrompt = null;
+};
+
+window.installApp = async function(){
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      const b = document.getElementById('pwa-install-banner');
+      if (b) b.remove();
+    }
+    deferredPrompt = null;
+    return;
+  }
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (standalone) { alert(S.set.lang === 'ar' ? 'البرنامج مثبت بالفعل على هذا الجهاز.' : 'The app is already installed.'); return; }
+  alert(S.set.lang === 'ar' ? 'للتثبيت: على iPhone افتح الموقع في Safari ثم مشاركة ← إضافة إلى الشاشة الرئيسية. على Chrome افتح قائمة ⋮ ثم اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.' : 'To install: on iPhone, open this site in Safari, tap Share, then Add to Home Screen. In Chrome, open ⋮ and choose Install app or Add to Home screen.');
 };
 
 // Check on render if banner should be displayed

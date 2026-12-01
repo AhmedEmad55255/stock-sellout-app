@@ -2,7 +2,7 @@
  * Resilient install: only cache files that actually exist.
  * External libraries remain network-loaded by the app's CDN fallback.
  */
-const CACHE_NAME = 'seb-stock-sellout-v4';
+const CACHE_NAME = 'seb-stock-sellout-v5';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -27,19 +27,28 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
-  const appOrigin = self.location.origin;
-
-  // Only intercept this app's own origin. Let CDN requests follow normal
-  // browser caching/network behavior; this avoids opaque/CORS cache failures.
-  if (url.origin !== appOrigin) return;
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
+    const isPage = request.mode === 'navigate' || url.pathname.endsWith('/index.html');
+
+    // Network-first app pages ensure published updates reach existing users.
+    if (isPage) {
+      try {
+        const response = await fetch(request, { cache: 'no-cache' });
+        if (response && response.ok && response.type === 'basic') {
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        return (await cache.match(request)) || (await cache.match('./index.html')) || Response.error();
+      }
+    }
+
     const cached = await cache.match(request);
     if (cached) return cached;
-
     try {
       const response = await fetch(request);
       if (response && response.ok && response.type === 'basic') {
@@ -47,9 +56,6 @@ self.addEventListener('fetch', (event) => {
       }
       return response;
     } catch (error) {
-      if (request.mode === 'navigate') {
-        return (await cache.match('./index.html')) || Response.error();
-      }
       return Response.error();
     }
   })());

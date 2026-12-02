@@ -51,7 +51,7 @@ assert.ok(styleBefore.length > 2, 'source cell formatting must exist');
 assert.equal(ws.getColumn(1).width, colWidthBefore, 'column width must remain unchanged');
 
 const html = fs.readFileSync('index.html', 'utf8');
-const inlineScripts = [...html.matchAll(/<script[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
+const inlineScripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 assert.ok(inlineScripts.length, 'application inline script must exist');
 for (const script of inlineScripts) new vm.Script(script);
 const sw = fs.readFileSync('sw.js', 'utf8');

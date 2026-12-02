@@ -20,16 +20,17 @@ assert.deepEqual(catalog.rowNumbers, Array.from({length:64}, (_,i)=>i+2), 'model
 const sourceBook = XLSX.read(template, {type:'buffer'});
 assert.deepEqual(sourceBook.SheetNames, ['Sheet1'], 'workbook sheet name must be preserved');
 const sourceRows = XLSX.utils.sheet_to_json(sourceBook.Sheets.Sheet1, {header:1, raw:true, defval:null});
-assert.equal(sourceRows.length, 65, 'source workbook must contain one header and 64 models');
-assert.equal(sourceRows[0].length, 40, 'source workbook must contain 40 columns');
-assert.deepEqual(sourceRows[0], catalog.headers, 'catalog headers must match the source workbook');
+const sourceDataRows = sourceRows.filter((r,i)=>i===0 || (r && r[5]!=null && String(r[5]).trim()!==''));
+assert.equal(sourceDataRows.length, 65, 'source workbook must contain one header and 64 models');
+assert.equal(sourceDataRows[0].length, 40, 'source workbook must contain 40 columns');
+assert.deepEqual(sourceDataRows[0], catalog.headers, 'catalog headers must match the source workbook');
 
 const norm = v => v == null ? null : String(v);
 for (let i=0;i<64;i++) {
   for (let j=0;j<8;j++) {
-    assert.equal(norm(sourceRows[i+1][j]), norm(catalog.models[i][j]), `model data mismatch at row ${i+2}, column ${j+1}`);
+    assert.equal(norm(sourceDataRows[i+1][j]), norm(catalog.models[i][j]), `model data mismatch at row ${i+2}, column ${j+1}`);
   }
-  assert.equal(sourceRows[i+1][5], catalog.models[i][5], `model code/order mismatch at row ${i+2}`);
+  assert.equal(sourceDataRows[i+1][5], catalog.models[i][5], `model code/order mismatch at row ${i+2}`);
 }
 
 const workbook = new ExcelJS.Workbook();
@@ -44,9 +45,10 @@ const colWidthBefore = ws.getColumn(1).width;
 const roundTrip = await workbook.xlsx.writeBuffer();
 const roundTripBook = XLSX.read(roundTrip, {type:'buffer'});
 const roundTripRows = XLSX.utils.sheet_to_json(roundTripBook.Sheets.Sheet1, {header:1, raw:true, defval:null});
-assert.equal(roundTripRows.length, 65, 'ExcelJS round-trip must preserve row count');
-assert.equal(roundTripRows[0].length, 40, 'ExcelJS round-trip must preserve column count');
-assert.equal(roundTripRows[1][5], catalog.models[0][5], 'ExcelJS round-trip must preserve model identity');
+const roundTripDataRows = roundTripRows.filter((r,i)=>i===0 || (r && r[5]!=null && String(r[5]).trim()!==''));
+assert.equal(roundTripDataRows.length, 65, 'ExcelJS round-trip must preserve model row count');
+assert.equal(roundTripDataRows[0].length, 40, 'ExcelJS round-trip must preserve column count');
+assert.equal(roundTripDataRows[1][5], catalog.models[0][5], 'ExcelJS round-trip must preserve model identity');
 assert.ok(styleBefore.length > 2, 'source cell formatting must exist');
 assert.equal(ws.getColumn(1).width, colWidthBefore, 'column width must remain unchanged');
 

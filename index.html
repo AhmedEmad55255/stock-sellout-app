@@ -164,7 +164,7 @@ if(sel){if(_ps!==sel){ct='ov';panel=null;window.scrollTo(0,0)}_ps=sel;$('#app').
 let h=`<div class="top">${V!='home'?`<button class="btn sm ghost" onclick="setV('home')">${IC(P.hm)}</button>`:''}<div class="logo">S<br><small style="font-size:9px;color:#c8102e;display:block">SEB</small></div><div><h1>Stock &amp; Sellout</h1><small>${esc(S.set.branch||'')} · <span class="ltr">${String(mo).padStart(2,'0')}/${y}</span></small></div><div class="sp"></div><span class="chip ${ok?'':'bad'}">${ok?t('saved'):t('nsaved')}</span><button class="btn sm ghost" onclick="S.set.lang=S.set.lang=='ar'?'en':'ar';save();render()">${L=='ar'?'EN':'ع'}</button></div>`;
 if(S.sheet)h+=gbar();if(!ok)h+=`<div class="warn red">${L=='ar'?'الحفظ على الجهاز مش شغال هنا. انسخ النسخة الاحتياطية من تبويب الشيت.':'Saving on this device is not active here. Copy a backup from the Sheet tab.'}</div>`;
 if(V=='home')h+=home();else if(V=='reg')h+=reg();else if(V=='stock')h+=stk();else if(V=='msg')h+=msg();else if(V=='sheet')h+=shp();else if(V=='lib')h+=lib();
-h+=`<div class="foot">${t('foot')}</div></div>`.replace('</div></div>','</div>');
+h+=`<div class="foot">${t('foot')}<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);direction:ltr;text-align:center;line-height:1.8"><strong>Stock &amp; Sellout</strong><br>Developed &amp; Owned by Ahmed Emad<br>© 2026 Ahmed Emad. All Rights Reserved.</div></div></div>`.replace('</div></div>','</div>');
 if(sel)h+=cardH();h+=`<div class="tabs">${['home','stock','lib','sheet'].map(k=>`<button class="${V==k?'on':''}" onclick="setV('${k}')"><svg viewBox="0 0 24 24">${ic[k]}</svg>${t(k)}</button>`).join('')}</div>`;
 h+=tstH();
 $('#app').innerHTML=h}

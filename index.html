@@ -458,7 +458,50 @@ function dataP(){const A=S.set.lang=='ar';return`<div class="f"><button class="$
 
 if(!S.set.theme)S.set.theme='dark';
 applyTheme();
+
+async function loadDefaultCatalog(){
+  if(S.sheet) return;
+  try{
+    const [catalogResponse,templateResponse]=await Promise.all([
+      fetch('./data/model-catalog.json',{cache:'no-cache'}),
+      fetch('./model-template.gz.b64',{cache:'no-cache'})
+    ]);
+    if(!catalogResponse.ok||!templateResponse.ok) throw new Error('Default catalog assets are unavailable');
+    const catalog=await catalogResponse.json();
+    const packed=(await templateResponse.text()).trim();
+    if(!packed||!window.DecompressionStream) throw new Error('This browser cannot unpack the built-in Excel template');
+    const packedBytes=Uint8Array.from(atob(packed),ch=>ch.charCodeAt(0));
+    const unpacked=await new Response(new Blob([packedBytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const wb=XLSX.read(unpacked,{type:'array'});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+    const parsed=hdr(rows);
+    if(!parsed||parsed.rows.length!==catalog.modelCount||catalog.models.length!==catalog.modelCount||parsed.headers.length!==catalog.headers.length) throw new Error('Built-in catalog structure does not match its Excel template');
+    for(let i=0;i<catalog.models.length;i++){
+      const expected=catalog.models[i],actual=parsed.rows[i];
+      for(let j=0;j<8;j++){
+        const a=actual[j],e=expected[j];
+        if(a!==e && !(a==null&&e==null)) throw new Error('Catalog validation failed at model row '+(i+1)+', column '+(j+1));
+      }
+    }
+    let binary='';
+    const bytes=new Uint8Array(unpacked);
+    for(let i=0;i<bytes.length;i+=0x8000) binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+    parsed.raw=btoa(binary);
+    parsed.ym=catalog.referenceMonth;
+    S.sheet={headers:parsed.headers,rows:parsed.rows,rn:parsed.rn,raw:parsed.raw,ym:parsed.ym,c:parsed.c};
+    S.log.push({ts:now().toISOString(),m:'default catalog loaded v'+catalog.schemaVersion});
+    save();
+    render();
+  }catch(error){
+    console.error('[Catalog] Default catalog could not be loaded:',error);
+    const msg=S.set.lang==='ar'?'تعذر تحميل كتالوج الموديلات الافتراضي. يمكنك استيراد الشيت الأصلي من تبويب داتا.':'The default model catalog could not be loaded. You can import the original sheet from Data.';
+    const app=$('#app');
+    if(app&&!S.sheet) app.insertAdjacentHTML('afterbegin','<div class="warn red">'+esc(msg)+'</div>');
+  }
+}
 render();
+if(!S.sheet) loadDefaultCatalog();
 
 // --- PWA Service Worker & Install Handler ---
 if ('serviceWorker' in navigator) {

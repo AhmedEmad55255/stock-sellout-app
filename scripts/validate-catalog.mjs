@@ -37,7 +37,7 @@ const workbook = new ExcelJS.Workbook();
 await workbook.xlsx.load(template);
 const ws = workbook.worksheets[0];
 assert.equal(ws.name, 'Sheet1');
-assert.equal(ws.rowCount, 65);
+assert.equal(ws.actualRowCount, 65);
 assert.equal(ws.columnCount, 40);
 assert.equal(ws.getCell('AN2').formula, 'SUM(I2:AM2)', 'TTL formula must be preserved');
 const styleBefore = JSON.stringify(ws.getCell('A2').style);

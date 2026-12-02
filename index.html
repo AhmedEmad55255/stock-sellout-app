@@ -130,6 +130,8 @@ input,select,textarea,.st button,.tl>div{background:#1E191D!important;color:var(
 #pwa-install-banner{background:linear-gradient(135deg,#241D22,#38232B)!important;border-color:#8F2636!important}
 
 
+/* Persistent developer ownership credit */
+.owner-credit{display:block;margin:4px 0 12px;padding:8px 10px;text-align:center;direction:ltr;font:600 10px/1.6 system-ui,sans-serif;color:#D7C9CC;background:#241D22;border:1px solid #49343D;border-radius:10px;letter-spacing:.1px}
 </style></head><body><div id="app"></div>
 <script>
 const IC=(p,c)=>'<svg class="i '+(c||'')+'" viewBox="0 0 24 24">'+p+'</svg>',P={ck:'<path d="M5 12l5 5L20 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',un:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/>',rt:'<path d="M4 4v5h5M20 20v-5h-5M5 15a8 8 0 0014 3M19 9a8 8 0 00-14-3"/>',bk:'<path d="M15 6l-6 6 6 6"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',dn:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',cp:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><path d="M7.5 8.5h.01"/>',pl:'<path d="M12 5v14M5 12h14"/>',mn:'<path d="M5 12h14"/>',rc:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',db:'<path d="M4 7h16v4H4zM6 11v9h12v-9M10 15h4"/>',st:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'};
@@ -160,9 +162,9 @@ const jsq=v=>JSON.stringify(String(v)).replace(/&/g,'&amp;').replace(/\"/g,'&quo
 const ic={lib:'<path d="M4 19V5M9 19V9M14 19v-7M19 19V7"/>',home:'<path d="M3 11l9-8 9 8v10H3z"/>',reg:'<path d="M12 5v14M5 12h14"/>',stock:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7"/>',sheet:'<path d="M5 3h10l4 4v14H5zM8 12h8M8 16h8"/>'};
 function setV(v){V=v;sel=null;panel=null;render()}
 function render(){const L=S.set.lang;document.documentElement.lang=L;document.documentElement.dir=L=='ar'?'rtl':'ltr';
-if(sel){if(_ps!==sel){ct='ov';panel=null;window.scrollTo(0,0)}_ps=sel;$('#app').innerHTML=cardPage()+tstH();return}_ps=null;
+if(sel){if(_ps!==sel){ct='ov';panel=null;window.scrollTo(0,0)}_ps=sel;$('#app').innerHTML=cardPage()+`<div class="owner-credit" dir="ltr">Developed &amp; Owned by Ahmed Emad · © 2026 Ahmed Emad. All Rights Reserved.</div>`+tstH();return}_ps=null;
 let h=`<div class="top">${V!='home'?`<button class="btn sm ghost" onclick="setV('home')">${IC(P.hm)}</button>`:''}<div class="logo">S<br><small style="font-size:9px;color:#c8102e;display:block">SEB</small></div><div><h1>Stock &amp; Sellout</h1><small>${esc(S.set.branch||'')} · <span class="ltr">${String(mo).padStart(2,'0')}/${y}</span></small></div><div class="sp"></div><span class="chip ${ok?'':'bad'}">${ok?t('saved'):t('nsaved')}</span><button class="btn sm ghost" onclick="S.set.lang=S.set.lang=='ar'?'en':'ar';save();render()">${L=='ar'?'EN':'ع'}</button></div>`;
-if(S.sheet)h+=gbar();if(!ok)h+=`<div class="warn red">${L=='ar'?'الحفظ على الجهاز مش شغال هنا. انسخ النسخة الاحتياطية من تبويب الشيت.':'Saving on this device is not active here. Copy a backup from the Sheet tab.'}</div>`;
+h+=`<div class="owner-credit" dir="ltr">Developed &amp; Owned by Ahmed Emad · © 2026 Ahmed Emad. All Rights Reserved.</div>`;if(S.sheet)h+=gbar();if(!ok)h+=`<div class="warn red">${L=='ar'?'الحفظ على الجهاز مش شغال هنا. انسخ النسخة الاحتياطية من تبويب الشيت.':'Saving on this device is not active here. Copy a backup from the Sheet tab.'}</div>`;
 if(V=='home')h+=home();else if(V=='reg')h+=reg();else if(V=='stock')h+=stk();else if(V=='msg')h+=msg();else if(V=='sheet')h+=shp();else if(V=='lib')h+=lib();
 h+=`<div class="foot">${t('foot')}<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);direction:ltr;text-align:center;line-height:1.8"><strong>Stock &amp; Sellout</strong><br>Developed &amp; Owned by Ahmed Emad<br>© 2026 Ahmed Emad. All Rights Reserved.</div></div></div>`.replace('</div></div>','</div>');
 if(sel)h+=cardH();h+=`<div class="tabs">${['home','stock','lib','sheet'].map(k=>`<button class="${V==k?'on':''}" onclick="setV('${k}')"><svg viewBox="0 0 24 24">${ic[k]}</svg>${t(k)}</button>`).join('')}</div>`;

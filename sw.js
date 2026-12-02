@@ -2,8 +2,8 @@
  * Resilient install: only cache files that actually exist.
  * External libraries remain network-loaded by the app's CDN fallback.
  */
-const CACHE_NAME = 'seb-stock-sellout-v7';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon.svg', './xlsx.full.min.js', './exceljs.min.js', './html2canvas.min.js', './jspdf.umd.min.js'];
+const CACHE_NAME = 'seb-stock-sellout-v8';
+const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon.svg', './xlsx.full.min.js', './exceljs.min.js', './html2canvas.min.js', './jspdf.umd.min.js', './data/model-catalog.json', './model-template.gz.b64'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

@@ -2,7 +2,7 @@
  * Resilient install: only cache files that actually exist.
  * External libraries remain network-loaded by the app's CDN fallback.
  */
-const CACHE_NAME = 'seb-stock-sellout-v5';
+const CACHE_NAME = 'seb-stock-sellout-v6';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
